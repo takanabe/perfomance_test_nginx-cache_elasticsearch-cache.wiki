@@ -11,9 +11,10 @@ Nginxのキャッシュ機能を使った，Nginx + elasticsearchとelasticsearc
  * backendは選択できるのか？(調査 #4)
 
 ## Nginxのcache機能の調査
+### 調査 #1：cacheされたコンテンツの利用ルール()
+現在調査中．多分順番を自動的に変更するとかいう機能はNginxにはない．
 
-
-### 調査 #2-3cacheの設定
+### 調査 #2：cacheの設定
 proxy_cache_pathディレクティブとそのパラメータで以下の様な設定が可能
 
 * proxy_cache_path：キャッシュを保存する場所を指定
@@ -23,11 +24,7 @@ proxy_cache_pathディレクティブとそのパラメータで以下の様な�
  * inactive：指定した時間アクセスがないキャッシュを削除する
  * max_size：proxy_cache_pathで指定したディレクトリに保存するキャッシュの最大容量
 
-### 調査 #3cache policy
-* max_sizeで指定した容量よりキャッシュするデータが多くなった場合は，LRUの観点でキャッシュが削除される．
-* inactiveパラメータでアクセスされていないデータのExpireが可能．デフォルトだと10分になっている．
-
-### 設定例
+#### 設定例
 ```
 http {
 
@@ -40,10 +37,16 @@ http {
         proxy_cache_valid 10s;
     }
 }
-``
+```
+
+
+### 調査 #3：cache policy
+* max_sizeで指定した容量よりキャッシュするデータが多くなった場合は，LRUの観点でキャッシュが削除される．
+* inactiveパラメータでアクセスされていないデータのExpireが可能．デフォルトだと10分になっている．
+
 
 ### 調査 #4：backendの種類
-cacheを保存するbackendはファイル形式(メモリは選択できない)．
+cacheを保存するbackendはファイル形式．
 また，ファイルのキーをメモリ(key_zone)に保存する
 
 
