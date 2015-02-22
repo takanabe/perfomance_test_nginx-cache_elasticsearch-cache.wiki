@@ -1,5 +1,5 @@
 # 調査
-Nginxのキャッシュ機能を使った，Nginx + elasticsearchとelasticsearchが独自に持つキャッシュ機能を使った場合のパフォーマンスを試験する．
+Nginxのキャッシュ機能を使った，Nginx + ElasticsearchとElasticsearchが独自に持つキャッシュ機能を使った場合のパフォーマンスを試験する．
 
 ## Nginxのcacheに期待すること
 * application/jsonリクエストが飛んできた時にキーの順番に同一リクエストと判断して処理してくれること．
@@ -51,8 +51,30 @@ cacheを保存するbackendはファイル形式．
 
 
 参考：
-* [proxy_cache_path](http://nginx.org/en/docs/http/ngx_http_proxy_module.html?&&&_ga=1.211199637.1826119159.1424187725#proxy_cache_path)
+* [Nginx公式サイト：proxy_cache_pathについて](http://nginx.org/en/docs/http/ngx_http_proxy_module.html?&&&_ga=1.211199637.1826119159.1424187725#proxy_cache_path)
 * [Nginx + WordPress proxy cache篇](http://blog.serverworks.co.jp/tech/2012/09/21/nginx-03/)
 * [nginxでプロキシ&キャッシュサーバー](http://blog.chibiegg.net/2011/11/17_10_616.htm)
 * [WordPressをNginxのProxy Cacheで高速化する](http://tactosh.com/2013/12/wordpress-nginx-proxy-cache/)
-## elasticsearchのcache機能の調査
+
+
+## Elasticsearchのcache機能の調査
+
+
+## Elasticsearchのcacheに期待すること
+Nginxとほとんど同じ．
+* Elasticsearchのキャッシュ機能を有効にしたい
+ * キャッシュ機能を有効にする方法は？
+* application/jsonリクエストが飛んできた時にキーの順番に同一リクエストと判断して処理してくれること．
+ * cacheされたコンテンツを返すルールは？(調査 #1)
+* cacheのexpired timeを指定できる，またその時に破棄のルールはLRUが良い
+ * cacheのexpired timeの設定方法は？ (調査 #2)
+ * cacheの破棄のルールは？(調査 #3)
+* 今回はcacheヒット率が多くないと推測できるので，cacheのバックエンドにはメモリではなくファイルを利用したい．
+ * backendは選択できるのか？(調査 #4)
+
+
+## Elasticsearchのcache機能の調査
+### Elasticsearchのキャッシュ機能を有効にするには？
+Elasticsearchにはキャッシュ機能が2つある．
+1つは[field data cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-fielddata.html),もう一つはfilter cache．
+
