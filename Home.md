@@ -4,7 +4,7 @@ Nginxのキャッシュ機能を使った，Nginx + Elasticsearch構成とElasti
 
 
 
-# 調査結果
+# cache機能の調査結果
 ## Nginx
 * jsonリクエストを投げた時にキーの順番を考慮したキャッシュ機能を提供しているかは不明．多分考慮しない
 * cacheのexpired timeはデフォルトで10分
