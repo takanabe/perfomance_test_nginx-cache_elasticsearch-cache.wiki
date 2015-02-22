@@ -1,20 +1,31 @@
 # 調査
+Nginxのキャッシュ機能を使った，Nginx + elasticsearchとelasticsearchが独自に持つキャッシュ機能を使った場合のパフォーマンスを試験する．
 
+## Nginxのcacheに期待すること
+* application/jsonリクエストが飛んできた時にキーの順番に同一リクエストと判断して処理してくれること．
+ * cacheされたコンテンツを返すルールは？(調査 #1)
+* cacheのexpired timeを指定できる，またその時に破棄のルールはLRUが良い
+ * cacheのexpired timeの設定方法は？ (調査 #2)
+ * cacheの破棄のルールは？(調査 #3)
+* 今回はcacheヒット率が多くないと推測できるので，cacheのバックエンドにはメモリではなくファイルを利用したい．
+ * backendは選択できるのか？(調査 #4)
 
 ## Nginxのcache機能の調査
 
-### backendの種類
-cacheを保存するbackendはファイル形式(メモリは選択できない)．
-また，ファイルのキーをメモリ(key_zone)に保存する
 
-### cacheの設定
+### 調査 #2-3cacheの設定
 proxy_cache_pathディレクティブとそのパラメータで以下の様な設定が可能
 
 * proxy_cache_path：キャッシュを保存する場所を指定
  * levels：キャッシュに使うサブディレクトリの階層数
  * keys_zone：キャッシュに使うゾーン名とメモリ容量の指定
+  * key-zoneには1MBあたり8000のキーが格納できるとのこと
  * inactive：指定した時間アクセスがないキャッシュを削除する
  * max_size：proxy_cache_pathで指定したディレクトリに保存するキャッシュの最大容量
+
+### 調査 #3cache policy
+* max_sizeで指定した容量よりキャッシュするデータが多くなった場合は，LRUの観点でキャッシュが削除される．
+* inactiveパラメータでアクセスされていないデータのExpireが可能．デフォルトだと10分になっている．
 
 ### 設定例
 ```
@@ -29,14 +40,16 @@ http {
         proxy_cache_valid 10s;
     }
 }
-```
-### cache policy
-* max_sizeで指定した容量よりキャッシュするデータが多くなった場合は，LRUの観点でキャッシュが削除される．
-* key-zoneには1MBあたり8000のキーが格納できるとのこと
-* inactiveパラメータでアクセスされていないデータのExpireが可能．デフォルトだと10分になっている．
+``
+
+### 調査 #4：backendの種類
+cacheを保存するbackendはファイル形式(メモリは選択できない)．
+また，ファイルのキーをメモリ(key_zone)に保存する
+
 
 参考：
 * [proxy_cache_path](http://nginx.org/en/docs/http/ngx_http_proxy_module.html?&&&_ga=1.211199637.1826119159.1424187725#proxy_cache_path)
 * [Nginx + WordPress proxy cache篇](http://blog.serverworks.co.jp/tech/2012/09/21/nginx-03/)
-
+* [nginxでプロキシ&キャッシュサーバー](http://blog.chibiegg.net/2011/11/17_10_616.htm)
+* [WordPressをNginxのProxy Cacheで高速化する](http://tactosh.com/2013/12/wordpress-nginx-proxy-cache/)
 ## elasticsearchのcache機能の調査
