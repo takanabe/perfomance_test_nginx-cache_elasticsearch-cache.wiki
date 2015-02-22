@@ -1,5 +1,4 @@
 ## Elasticsearchのcacheに期待すること
-Nginxとほとんど同じ．
 * Elasticsearchのキャッシュ機能を有効にしたい
  * キャッシュ機能を有効にする方法は？(調査 #1)
 * cacheのexpired timeを指定できる，またその時に破棄のルールはLRUが良い
