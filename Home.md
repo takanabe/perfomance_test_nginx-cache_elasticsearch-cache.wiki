@@ -11,7 +11,7 @@ Nginxのキャッシュ機能を使った，Nginx + Elasticsearch構成とElasti
 * cacheの破棄はLRUに準ずる
 * backendはファイルのみ(cacheのキーはメモリに保存)
 
-## Elasticseach
+## Elasticsearch
 * filter cacheとfield data cacheの2つのcache機能がデフォルトでオン．
 * filter cacheのexpired timeは設定できるらしい．(公式ドキュメントに情報なし)
 * filter cacheのcacheの破棄はLRUに準ずる
