@@ -79,20 +79,27 @@ field data cacheは有効なのか？
 
 #### filter cache
 filter cacheはフィルタの機能の1つ．フィルタで引っかかったリクエストをキャッシュする．
+##### 特徴
 * _cacheパラメータをつけることでキャッシュの制御ができる．いくつかのfilterは_cacheパラメータが存在しない．
 * _cacheパラメータが存在しないfilterは常にキャッシュされるfilter.
 * exists、missing、range、term、termsフィルタはデフォルトでキャッシュされるがキャッシュをオフにすることも可能
 * filter cacheのexpired timeに関する記述は公式ドキュメントにない
  *[ここ](http://elasticsearch-users.115913.n3.nabble.com/Filter-Cache-Expire-td4042154.html)によると設定できるらしい．
 
-* filter cacheの実装方式
- * filter cacheの実装方式はいくつか有り，それによりキャッシュ破棄のポリシが決まる
-  * node filter cacheがデフォルトの実装方式
-  * index filter cacheは非推奨
- * node typeはLRU方式でキャッシュを破棄．
+##### filter cacheの実装方式
+filter cacheの実装方式はいくつか有り，それによりキャッシュ破棄のポリシが決まる
+
+* node filter cache
+ * デフォルトの実装方式　
+ * LRU方式でキャッシュを破棄．
  * All shards present on a node share a single node cache 
  * filter cacheのサイズは`indices.cache.filter.size`で指定
- * indeces
+
+* index filter cacheは以下の理由で非推奨(今は関係ないけどノードが増えた時に影響があるので非採用)
+ * Generally, not recommended for use since its memory usage depends on which shards are allocated on each node and its hard to predict it
+
+
+
 
 #### field data cache
 * field data cacheは大量のメモリが必要なcache形式(メモリのヒープ領域を利用)
@@ -127,6 +134,7 @@ https://stackoverflow.com/questions/14339696/elasticsearch-post-with-json-search
 * [Elasticsearch公式ドキュメント filter cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-cache.html)
 * [Elasticsearch公式ドキュメント all about caching](http://www.elasticsearch.org/guide/en/elasticsearch/guide/current/filter-caching.html)
 * [ElasticSearch Cache Usage](http://blog.sematext.com/2012/05/17/elasticsearch-cache-usage/)
+
 #### field data cache
 * [Elasticsearch公式ドキュメント field data cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-fielddata.html)
 * [ElasticSearch Field Data Cache Sizes](https://www.churchoffoxx.net/index.php/blog/elasticsearch-field-data-cache-sizes/)
