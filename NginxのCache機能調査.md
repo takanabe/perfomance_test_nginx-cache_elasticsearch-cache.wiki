@@ -15,7 +15,7 @@
 * [WordPressをNginxのProxy Cacheで高速化する](http://tactosh.com/2013/12/wordpress-nginx-proxy-cache/)
 
 
-### 調査 #1：cacheされたコンテンツの利用ルール()
+### 調査 #1：cacheされたコンテンツの利用ルール
 現在調査中．多分順番を自動的に変更するとかいう機能はNginxにはない．
 
 ### 調査 #2：cacheの設定
