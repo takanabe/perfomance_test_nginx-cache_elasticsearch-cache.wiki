@@ -1,5 +1,5 @@
 # 調査
-Nginxのキャッシュ機能を使った，Nginx + ElasticsearchとElasticsearchが独自に持つキャッシュ機能を使った場合のパフォーマンスを試験する．
+Nginxのキャッシュ機能を使った，Nginx + Elasticsearch構成とElasticsearchが独自に持つキャッシュ機能を使った構成，2つの構成のパフォーマンスを試験する．
 
 ## Nginxのcacheに期待すること
 * application/jsonリクエストが飛んできた時にキーの順番に同一リクエストと判断して処理してくれること．
@@ -11,6 +11,13 @@ Nginxのキャッシュ機能を使った，Nginx + ElasticsearchとElasticsearc
  * backendは選択できるのか？(調査 #4)
 
 ## Nginxのcache機能の調査
+参考：
+* [Nginx公式サイト：proxy_cache_pathについて](http://nginx.org/en/docs/http/ngx_http_proxy_module.html?&&&_ga=1.211199637.1826119159.1424187725#proxy_cache_path)
+* [Nginx + WordPress proxy cache篇](http://blog.serverworks.co.jp/tech/2012/09/21/nginx-03/)
+* [nginxでプロキシ&キャッシュサーバー](http://blog.chibiegg.net/2011/11/17_10_616.htm)
+* [WordPressをNginxのProxy Cacheで高速化する](http://tactosh.com/2013/12/wordpress-nginx-proxy-cache/)
+
+
 ### 調査 #1：cacheされたコンテンツの利用ルール()
 現在調査中．多分順番を自動的に変更するとかいう機能はNginxにはない．
 
@@ -50,20 +57,13 @@ cacheを保存するbackendはファイル形式．
 また，ファイルのキーをメモリ(key_zone)に保存する
 
 
-参考：
-* [Nginx公式サイト：proxy_cache_pathについて](http://nginx.org/en/docs/http/ngx_http_proxy_module.html?&&&_ga=1.211199637.1826119159.1424187725#proxy_cache_path)
-* [Nginx + WordPress proxy cache篇](http://blog.serverworks.co.jp/tech/2012/09/21/nginx-03/)
-* [nginxでプロキシ&キャッシュサーバー](http://blog.chibiegg.net/2011/11/17_10_616.htm)
-* [WordPressをNginxのProxy Cacheで高速化する](http://tactosh.com/2013/12/wordpress-nginx-proxy-cache/)
 
 
 
 ## Elasticsearchのcacheに期待すること
 Nginxとほとんど同じ．
 * Elasticsearchのキャッシュ機能を有効にしたい
- * キャッシュ機能を有効にする方法は？
-* application/jsonリクエストが飛んできた時にキーの順番に同一リクエストと判断して処理してくれること．
- * cacheされたコンテンツを返すルールは？(調査 #1)
+ * キャッシュ機能を有効にする方法は？(調査 #1)
 * cacheのexpired timeを指定できる，またその時に破棄のルールはLRUが良い
  * cacheのexpired timeの設定方法は？ (調査 #2)
  * cacheの破棄のルールは？(調査 #3)
@@ -72,16 +72,23 @@ Nginxとほとんど同じ．
 
 
 ## Elasticsearchのcache機能の調査
-### キャッシュ機能を有効にするには？
-デフォルトでcache機能がオンになっている．Elasticsearchにはキャッシュ機能が2つある．
+参考：
+#### filter cacheについて
+* [Elasticsearch公式ドキュメント filter cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-cache.html)
+* [Elasticsearch公式ドキュメント all about caching](http://www.elasticsearch.org/guide/en/elasticsearch/guide/current/filter-caching.html)
+* [ElasticSearch Cache Usage](http://blog.sematext.com/2012/05/17/elasticsearch-cache-usage/)
 
-field data cacheは有効なのか？
+#### field data cache
+* [Elasticsearch公式ドキュメント field data cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-fielddata.html)
+* [ElasticSearch Field Data Cache Sizes](https://www.churchoffoxx.net/index.php/blog/elasticsearch-field-data-cache-sizes/)
+
+### 調査 #1：キャッシュ機能を有効にするには？
+Elasticsearchにはキャッシュ機能が2つあり，両方共デフォルトでcache機能がオンになっている．
 
 #### filter cache
-filter cacheはフィルタの機能の1つ．フィルタで引っかかったリクエストをキャッシュする．
+[filter cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-cache.html)はフィルタの機能の1つ．フィルタで引っかかったリクエストをキャッシュする．
 ##### 特徴
-* _cacheパラメータをつけることでキャッシュの制御ができる．いくつかのfilterは_cacheパラメータが存在しない．
-* _cacheパラメータが存在しないfilterは常にキャッシュされるfilter.
+* _cacheパラメータをつけることでキャッシュの制御ができる．いくつかのfilterは_cacheパラメータが存在しない(_cacheパラメータが存在しないfilterは常にキャッシュされるfilter).
 * exists、missing、range、term、termsフィルタはデフォルトでキャッシュされるがキャッシュをオフにすることも可能
 * filter cacheのexpired timeに関する記述は公式ドキュメントにない
  *[ここ](http://elasticsearch-users.115913.n3.nabble.com/Filter-Cache-Expire-td4042154.html)によると設定できるらしい．
@@ -102,39 +109,20 @@ filter cacheの実装方式はいくつか有り，それによりキャッシ�
 
 
 #### field data cache
-* field data cacheは大量のメモリが必要なcache形式(メモリのヒープ領域を利用)
- * 1つは[field data cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-fielddata.html)
- * 最大サイズは30%もしくは12GB
-expired timeは指定できる
+[field data cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-fielddata.html)は大量のメモリが必要なcache形式
+* indices.fielddata.cache.sizeでキャッシュできる容量を指定．デフォルトでは無制限．
+* expired timeの指定はindices.fielddata.cache.expireで行う．デフォルトではexpire無し．
+* tuningのヒントが[ここ](https://evertrue.github.io/blog/2014/11/16/3-performance-tuning-tips-for-elasticsearch/)にある
+
 
 #### shard query cache
 [shard query cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-shard-query-cache.html)はベータ版なので考慮しない．
 
-### 調査 #3：cache policy
+### 調査 #2,3：cache policy
+デフォルトのnode filter cache実装ではLRU方式でキャッシュを破棄．
+expired timeに関する記述は公式ドキュメントにない．
 
 
-* node filter cache(filter cacheのデフォルト)はキャッシュがいっぱいになった時点でLRU方式で破棄
-* 
 ### 調査 #4：backendの種類
-Elasctisearchのキャッシュのbackendはメモリのみ
+Elasctisearchのキャッシュのbackendはメモリのみ.従って，多くのコンテンツをキャッシュするのには向かない．
 
-
-elasticsearchのキャッシュ周りの文章読んだほうがいい！英語だけど頑張れ！！
-↓getでリクエストボディを送信するelasticsearchちゃん
-https://stackoverflow.com/questions/14339696/elasticsearch-post-with-json-search-body-vs-get-with-json-in-url
-
-
-* デフォルトのフィルタキャッシュの実装はnode typeを利用する．
-* キャッシュが一杯になった時のエビクションポリシーはLRUBは
-* he setting that allows one to control the memory size for the filter cache is indices.cache.filter.size, which defaults to 10%
-* indices.cache.filter.size can accept either a percentage value, like 30%, or an exact value, like 512mb
-
-### 参考
-#### filter cacheについて
-* [Elasticsearch公式ドキュメント filter cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-cache.html)
-* [Elasticsearch公式ドキュメント all about caching](http://www.elasticsearch.org/guide/en/elasticsearch/guide/current/filter-caching.html)
-* [ElasticSearch Cache Usage](http://blog.sematext.com/2012/05/17/elasticsearch-cache-usage/)
-
-#### field data cache
-* [Elasticsearch公式ドキュメント field data cache](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/index-modules-fielddata.html)
-* [ElasticSearch Field Data Cache Sizes](https://www.churchoffoxx.net/index.php/blog/elasticsearch-field-data-cache-sizes/)
