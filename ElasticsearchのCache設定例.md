@@ -3,7 +3,7 @@
 ## elasticsearch.ymlの設定
 ```
 index.cache.filter.type: none
-indices.fielddata.cache.size: zero
+indices.fielddata.cache.size: 0%
 ```
 * `index.cache.filter.type: none`はfilter cache機能を無効にする設定
 * `indices.fielddata.cache.size: zero`はfield data cacheの容量を0にする設定(多分これでキャッシュできなくなる)
