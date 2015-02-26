@@ -80,6 +80,7 @@ proxy_cache_valid 5m;
 >Sets the maximum allowed size of the client request body, specified in the “Content-Length” request header field. If the size in a request exceeds the configured value, the 413 (Request Entity Too Large) error is returned to the client. Please be aware that browsers cannot correctly display this error. Setting size to 0 disables checking of client request body size.
 
 * [add_header](http://nginx.org/en/docs/http/ngx_http_headers_module.html#add_header)
+
 cacheが有効になっているか確認するために利用．有効なら`X-Cache-Status: HIT`，期限切れなら`X-Cache-Status: EXPIRED`，cacheが利用されていないなら`X-Cache-Status: MISS`が得られる．
 >Adds the specified field to a response header provided that the response code equals 200, 201, 204, 206, 301, 302, 303, 304, or 307. A value can contain variables.
 
