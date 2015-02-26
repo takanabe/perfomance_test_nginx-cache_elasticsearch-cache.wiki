@@ -10,7 +10,7 @@ http{
     location / {
       proxy_pass http://127.0.0.1:9200;
       proxy_cache my-key;
-      proxy_cache_key $host$uri$is_args$args;;
+      proxy_cache_key $host$uri$is_args$args;
       proxy_cache_valid 1h;
       client_max_body_size 8M;
       add_header X-Cache-Status $upstream_cache_status;
