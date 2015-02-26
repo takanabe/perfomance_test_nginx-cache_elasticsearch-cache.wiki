@@ -5,6 +5,9 @@
 index.cache.filter.type: none
 indices.fielddata.cache.size: zero
 ```
+* `index.cache.filter.type: none`はfilter cache機能を無効にする設定
+* `indices.fielddata.cache.size: zero`はfield data cacheの容量を0にする設定(多分これでキャッシュできなくなる)
+
 ## 
 
 # Elasticsearchのcacheを有効にする設定
@@ -15,6 +18,10 @@ indices.fielddata.cache.size: zero
 indices.fielddata.cache.size: 10%
 indices.fielddata.cache.expire: 120m 
 ```
+* `indices.fielddata.cache.size: 10%`は総メモリに対して何%をfield data cacheに利用するか
+* `indices.fielddata.cache.expire: 120m`はcacheが有効な時間を120分に設定
+ 
+
 # メモ
 公式ドキュメントにない情報があるのでStackoverflowやメーリングリストも参考にした．  
 fielddata cacheの容量とexpireの時間に根拠なし．
