@@ -3,3 +3,4 @@
 * [Nginxのcache設定例](https://github.com/takanabe/perfomance_test_nginx-cache_elasticsearch-cache/wiki/Nginx%E3%81%AECache%E8%A8%AD%E5%AE%9A%E4%BE%8B)
 * [Elasticsearchのcache機能調査](https://github.com/takanabe/perfomance_test_nginx-cache_elasticsearch-cache/wiki/Elasticsearch%E3%81%AEcache%E6%A9%9F%E8%83%BD%E8%AA%BF%E6%9F%BB)
 * [Elasticsearchのcache設定例](https://github.com/takanabe/perfomance_test_nginx-cache_elasticsearch-cache/wiki/Elasticsearch%E3%81%AECache%E8%A8%AD%E5%AE%9A%E4%BE%8B)
+* [テストケースの考察](https://github.com/takanabe/perfomance_test_nginx-cache_elasticsearch-cache/wiki/%E3%83%86%E3%82%B9%E3%83%88%E3%82%B1%E3%83%BC%E3%82%B9%E3%81%AE%E8%80%83%E5%AF%9F)
