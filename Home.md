@@ -21,7 +21,7 @@ Nginxのキャッシュ機能を使った，Nginx + Elasticsearch構成とElasti
 
 # 負荷試験結果
 ## テスト1
-
+テスト1の設定と実施方法は[こちら](https://github.com/takanabe/perfomance_test_nginx-cache_elasticsearch-cache/wiki/%E3%83%86%E3%82%B9%E3%83%88%E3%82%B1%E3%83%BC%E3%82%B91)
 # 残課題
 * 下記の2,3が同一リクエストだとみなされてしまっている
 * パスが全く一緒でリクエストボディのみ異なるケースは今の設定だと同一のものとして判断されてしまう．
