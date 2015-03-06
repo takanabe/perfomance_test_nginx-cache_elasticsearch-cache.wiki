@@ -23,7 +23,7 @@ Nginxのキャッシュ機能を使った，Nginx + Elasticsearch構成とElasti
 ## テスト1
 テスト1の設定と実施方法は[こちら](https://github.com/takanabe/perfomance_test_nginx-cache_elasticsearch-cache/wiki/%E3%83%86%E3%82%B9%E3%83%88%E3%82%B1%E3%83%BC%E3%82%B91)
 
-![comparizon_cache_performance_Nginx_Elasticsearch1](https://www.flickr.com/photos/128940604@N03/16537795329)
+![comparizon_cache_performance_Nginx_Elasticsearch1](https://github.com/takanabe/perfomance_test_nginx-cache_elasticsearch-cache/wiki/images/perfomance_tests_result.png)
 
 # 残課題
 
